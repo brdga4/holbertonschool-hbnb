@@ -14,40 +14,24 @@
         </a>
         <nav>
             <a href="index.html">Home</a>
-            <a href="login.html" class="login-button">Login</a>
+            <a href="login.html" id="login-link" class="login-button">Login</a>
         </nav>
     </header>
 
     <main>
-        <section class="place-details">
-            <h1>Cozy Cabin</h1>
-
-            <div class="place-info">
-                <p><strong>Host:</strong> Basem</p>
-                <p><strong>Price per night:</strong> $100</p>
-                <p><strong>Description:</strong> A beautiful and cozy cabin in the woods, perfect for a weekend getaway away from the city.</p>
-                <p><strong>Amenities:</strong> WiFi, Kitchen, Heating, Free Parking</p>
-            </div>
+        <!-- The JS will inject the title and place-info here -->
+        <section id="place-details">
         </section>
 
         <section class="reviews">
             <h2>Reviews</h2>
 
+            <!-- The JS will inject the review cards here -->
             <div id="reviews-list">
-                <article class="review-card">
-                    <h3>Alice Inchains</h3>
-                    <p><strong>Rating:</strong> ⭐⭐⭐⭐⭐</p>
-                    <p>"Amazing stay! Highly recommended."</p>
-                </article>
-
-                <article class="review-card">
-                    <h3>Bob Builder</h3>
-                    <p><strong>Rating:</strong> ⭐⭐⭐⭐</p>
-                    <p>"Nice place, but a bit cold at night."</p>
-                </article>
             </div>
 
-            <div class="add-review-container">
+            <!-- This ID allows checkAuthentication() to hide/show it -->
+            <div id="add-review" class="add-review-container" style="display: none;">
                 <a href="add_review.html" class="details-button">Add a Review</a>
             </div>
         </section>

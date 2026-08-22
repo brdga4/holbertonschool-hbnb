@@ -41,11 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  const placesList = document.querySelector('#places-list');
-
-  if (placesList) {
-    checkAuthentication();
-  }
+  checkAuthentication();
 });
 
 function getCookie(name) {
@@ -66,9 +62,27 @@ function checkAuthentication() {
   const token = getCookie('token');
   const loginLink = document.getElementById('login-link');
 
-  if (token) {
-    if (loginLink) loginLink.style.display = 'none';
+  if (token && loginLink) {
+    loginLink.style.display = 'none';
+  }
+
+  const placesList = document.querySelector('#places-list');
+  if (placesList && token) {
     fetchPlaces(token);
+  }
+
+  const placeDetails = document.querySelector('#place-details');
+  if (placeDetails) {
+    const placeId = getPlaceIdFromURL();
+    const addReviewSection = document.getElementById('add-review');
+
+    if (!token) {
+      if (addReviewSection) addReviewSection.style.display = 'none';
+      if (placeId) fetchPlaceDetails(null, placeId);
+    } else {
+      if (addReviewSection) addReviewSection.style.display = 'block';
+      if (placeId) fetchPlaceDetails(token, placeId);
+    }
   }
 }
 
@@ -98,7 +112,7 @@ function fetchPlaces(token) {
 
 function displayPlaces(places) {
   const placesList = document.querySelector('#places-list');
-  placesList.textContent = ''; 
+  placesList.textContent = '';
 
   if (!places || places.length === 0) {
     const noPlacesMsg = document.createElement('p');
@@ -120,7 +134,6 @@ function displayPlaces(places) {
     const button = document.createElement('button');
     button.className = 'details-button';
     button.textContent = 'View Details';
-
     button.setAttribute('data-id', place.id);
 
     button.addEventListener('click', function () {
@@ -154,5 +167,114 @@ function setupFilter(allPlaces) {
         displayPlaces(filteredPlaces);
       }
     });
+  }
+}
+
+function getPlaceIdFromURL() {
+  const queryString = window.location.search;
+  const urlParams = new URLSearchParams(queryString);
+  return urlParams.get('id');
+}
+
+function fetchPlaceDetails(token, placeId) {
+  const headers = {
+    'Content-Type': 'application/json'
+  };
+
+  if (token) {
+    headers['Authorization'] = 'Bearer ' + token;
+  }
+
+  fetch('http://127.0.0.1:5000/api/v1/places/' + placeId, {
+    method: 'GET',
+    headers: headers
+  })
+    .then(function (response) {
+      if (response.ok) {
+        return response.json();
+      } else {
+        throw new Error('Failed to fetch place details');
+      }
+    })
+    .then(function (placeData) {
+      displayPlaceDetails(placeData);
+    })
+    .catch(function (error) {
+      console.error(error);
+    });
+}
+
+function displayPlaceDetails(place) {
+  const placeDetailsSection = document.querySelector('#place-details');
+  const reviewsList = document.querySelector('#reviews-list');
+
+  if (!placeDetailsSection) return;
+
+  placeDetailsSection.textContent = '';
+  if (reviewsList) reviewsList.textContent = '';
+
+  const title = document.createElement('h1');
+  title.textContent = place.title || 'Unnamed Place';
+  placeDetailsSection.appendChild(title);
+
+  const infoDiv = document.createElement('div');
+  infoDiv.className = 'place-info';
+
+  function createInfoLine(label, value) {
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = label + ': ';
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(value));
+    return p;
+  }
+
+  let hostName = 'Unknown';
+  if (place.owner) {
+    hostName = place.owner.first_name + ' ' + place.owner.last_name;
+  }
+  infoDiv.appendChild(createInfoLine('Host', hostName));
+
+  infoDiv.appendChild(createInfoLine('Price per night', '$' + place.price));
+
+  infoDiv.appendChild(createInfoLine('Description', place.description || 'No description provided.'));
+
+  let amenitiesText = 'None';
+  if (place.amenities && place.amenities.length > 0) {
+    amenitiesText = place.amenities.join(', ');
+  }
+  infoDiv.appendChild(createInfoLine('Amenities', amenitiesText));
+
+  placeDetailsSection.appendChild(infoDiv);
+
+  if (reviewsList && place.reviews && place.reviews.length > 0) {
+    place.reviews.forEach(function (review) {
+      const reviewCard = document.createElement('article');
+      reviewCard.className = 'review-card';
+
+      const author = document.createElement('h3');
+      author.textContent = review.user_name || 'Anonymous';
+
+      const rating = document.createElement('p');
+      const strongRating = document.createElement('strong');
+      strongRating.textContent = 'Rating: ';
+      rating.appendChild(strongRating);
+
+      const stars = '⭐'.repeat(review.rating || 0);
+      rating.appendChild(document.createTextNode(stars || 'Unrated'));
+
+      const text = document.createElement('p');
+      text.textContent = '"' + review.text + '"';
+
+      reviewCard.appendChild(author);
+      reviewCard.appendChild(rating);
+      reviewCard.appendChild(text);
+
+      reviewsList.appendChild(reviewCard);
+    });
+  } else if (reviewsList) {
+    const noReviews = document.createElement('p');
+    noReviews.textContent = 'No reviews yet.';
+    reviewsList.appendChild(noReviews);
   }
 }
