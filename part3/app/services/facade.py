@@ -72,7 +72,15 @@ class HBnBFacade:
         return True
 
     def create_place(self, place_data: dict):
+        amenity_ids = place_data.pop("amenities", [])
+
         place = Place(**place_data)
+
+        for amenity_id in amenity_ids:
+            amenity = self.amenity_repo.get(amenity_id)
+            if amenity:
+                place.amenities.append(amenity)
+
         self.place_repo.add(place)
         return place
 

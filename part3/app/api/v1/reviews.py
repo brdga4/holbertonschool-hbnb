@@ -49,7 +49,7 @@ class ReviewList(Resource):
                 return {"error": "You cannot review your own place."}, 400
 
             if review["user_id"] in [
-                rev.user.id for rev in facade.get_reviews_by_place(review["place_id"])
+                rev.user_id for rev in facade.get_reviews_by_place(review["place_id"])
             ]:
                 return {"error": "You have already reviewed this place."}, 400
 
@@ -65,8 +65,8 @@ class ReviewList(Resource):
                 "id": new_review.id,
                 "text": new_review.text,
                 "rating": rating_value,
-                "user_id": new_review.user.id,
-                "place_id": new_review.place.id,
+                "user_id": new_review.user_id,
+                "place_id": new_review.place_id,
             }, 201
         except ValueError as error:
             return {"error": str(error)}, 400
@@ -105,8 +105,8 @@ class ReviewResource(Resource):
             "id": review.id,
             "text": review.text,
             "rating": rating_value,
-            "user_id": review.user.id,
-            "place_id": review.place.id,
+            "user_id": review.user_id,
+            "place_id": review.place_id,
         }, 200
 
     @api.expect(review_model)
@@ -125,7 +125,7 @@ class ReviewResource(Resource):
             if not data_base_review:
                 return {"error": "Review not found"}, 404
 
-            if data_base_review.user.id != get_jwt_identity() and not is_admin:
+            if data_base_review.user_id != get_jwt_identity() and not is_admin:
                 return {"error": "Unauthorized action."}, 403
 
             updated_review = facade.update_review(review_id, review)
@@ -148,7 +148,7 @@ class ReviewResource(Resource):
         if not review:
             return {"error": "Review not found"}, 404
 
-        if review.user.id != get_jwt_identity() and not is_admin:
+        if review.user_id != get_jwt_identity() and not is_admin:
             return {"error": "Unauthorized action."}, 403
 
         success = facade.delete_review(review_id)
